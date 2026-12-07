@@ -1,0 +1,189 @@
+# Dev Playbook
+
+A reusable process for any project, small or large, frontend or backend.
+Keep this open while you work. Update it after every project (step 7).
+
+---
+
+## The loop: U-D-D-O-B-V-R
+
+> **"Understand, Decompose, Data, Order, Build, Verify, Reflect"**
+> Mnemonic: **"Un-Do Dogs Obey But Very Rarely"**
+
+| # | Step | Ask yourself | Agile name |
+|---|------|--------------|------------|
+| 1 | **Understand** | What does "done" look like *for this project*? What goes in, what comes out? | Backlog / user stories |
+| 2 | **Decompose** | Can I split this until each piece is obvious? | Backlog |
+| 3 | **Data** | Where does data live, and how does it reach the page? Who changes it, and who only displays it? | Backlog |
+| 4 | **Order** | What do other pieces depend on? Then: what's riskiest? | Sprint planning |
+| 5 | **Build** | Thin slices: small change, check it runs, commit, repeat | Sprint |
+| 6 | **Verify** | Does it match step 1's definition of done? (Not just "feels finished") | Review |
+| 7 | **Reflect** | What took longer than expected, and why? Update this playbook. | Retro |
+
+---
+
+## Every block: start and end routine
+
+**Start (about 3 min):** answer steps 1–4 for *this* project, in a sentence each.
+- Step 1 is about the project, not the process. Example: "Card shows all 4 items from data.json plus the average."
+
+**End (about 1 min):** write one step 7 line in the Lessons log below.
+
+---
+
+## Step 1: Understand
+
+- Write "done" as something you can check: what the user sees or what the API returns.
+- Split it into "done today" vs. "done for the whole project" (for example, content first, styling later).
+
+## Step 2: Decompose (UI version)
+
+Two questions per piece of the design:
+1. **Is it a clearly separate block?** → component
+2. **Does it repeat?** → component, rendered in a loop with `.map()`
+
+Draw the tree before writing code:
+```
+App → ResultCard → Result
+                 → Summary → SummaryItem (x4)
+```
+
+## Step 3: Data
+
+**First question: where does the data live, and how does it reach the page?**
+
+| Where it comes from | Signs | What you do |
+|---|---|---|
+| **Static / local** | File in your project (`src/data.json`), you `import` it, same every page load | Just import it. No fetch, no fetch tests. |
+| **Backend / network** | `fetch(...)` or `axios` to a URL (`/api/...`), a server or database creates it, it changes without code changes | Fetch it; handle loading and error states; test with mocked responses. |
+
+- **JSON is just a data format, not "backend."** `package.json` and `tsconfig.json` are JSON too. The *source* (import vs. network) decides if it's backend data, not the format.
+- Data flows **down** (parent → child via props). Children only display what they're given.
+- Keep **logic** (calculations, transformations) out of display components → put it in `utils/`.
+  Backend equivalent: keep business logic out of route handlers.
+- Define the data shape as a **type** first. That's your data contract.
+  Example: `type SummaryItem = { category: string; score: number; icon: string }`
+
+**State: what changes while the page is open?**
+- Nothing changes → no `useState` (fully static page).
+- Something changes (clicks, typing, toggles) → `useState` for that piece only.
+
+## Step 4: Order
+
+**Rule:** dependencies first, then **riskiest first**.
+
+**How to tell which part is hardest/riskiest.** Mark each piece ✔/✘:
+1. Have I built something like this before?
+2. Can I list the steps?
+3. Do many other parts depend on it?
+4. Is it easy to check that it's correct?
+
+Most ✘ = do it first. Time-box it (~1 hr). If stuck, park it (a **spike**) and come back.
+
+- Usually the riskiest piece is **data + logic** (types, calculations), not styling. Styling comes later.
+
+**Build direction:**
+- *Top-down*: stub the whole page with placeholders, then fill in. Good when the layout is uncertain.
+- *Bottom-up*: build the smallest pieces first. Good when pieces are reused a lot.
+- **Default hybrid:** plan top-down → stub top-down → build the hard parts first.
+
+## Step 5: Build
+
+- **The page must run at every step.** Never write 5 things and then run for the first time.
+- Build order ≠ run order. Runtime is always: `index.html → main.tsx → App → children`.
+- **One Git commit per working slice**, with a clear message (for example, "Add getAverage with tests"). It gives you a clean history to show interviewers.
+
+## Step 6: Verify (Testing)
+
+| Test type | What | Where it lives |
+|---|---|---|
+| **Unit** | One function on its own (e.g. `getAverage`) | Next to the code: `getAverage.test.ts` |
+| **Component** | One component renders correctly | Next to the code: `SummaryItem.test.tsx` |
+| **Integration** | Pieces working together (e.g. `App` shows all items + correct average) | Next to `App`, or `tests/integration/` |
+| **E2E** | Real browser, whole app | Top-level `e2e/` |
+
+**Before or after code?**
+- **Test first (TDD)** → logic with clear inputs and outputs, business rules, bug fixes (write a test that reproduces the bug first)
+- **Test after** → UI/layout you're still exploring
+- Always: **test behavior, not implementation details** (what the user sees, not class names)
+- Don't unit-test colors/spacing. Check those by eye.
+
+**Edge cases: ask "what if?"**
+- Empty data? (What does `getAverage([])` return?)
+- Bad or missing values?
+- Odd numbers? (Do you round? To what?)
+- These make great TDD tests.
+
+**Where tests go (decide in this order):**
+1. Follow the existing codebase.
+2. Follow the language's convention (JS/Go: next to the code · Java/Python: separate folder · Rust: both).
+3. Still choosing? Unit tests next to the code, broad tests in a separate folder.
+
+**React + Vite test stack:** Vitest, @testing-library/react, @testing-library/jest-dom, jsdom.
+
+**Definition of done checklist:**
+- [ ] Runs with no console errors
+- [ ] Tests pass
+- [ ] Matches step 1's definition of done (and the design on mobile + desktop, for UI)
+- [ ] Committed and pushed to GitHub
+
+---
+
+## Picking packages: "4 questions"
+
+> Does it **change**? **Fetch**? **Navigate**? Is the data **shared**?
+> Each yes adds one layer. Each no means you skip it.
+
+| Need | Start with | Upgrade to |
+|---|---|---|
+| Static page | React + TS + CSS | Nothing else |
+| Interactivity (change) | `useState` | react-hook-form + zod (big forms) |
+| Multiple pages (navigate) | React Router | |
+| API data (fetch) | `fetch` | Axios, then **TanStack Query** |
+| Shared state | Context | Zustand / Redux Toolkit |
+| Quality | ESLint + Prettier, Vitest | Playwright (E2E) |
+
+Don't import packages you aren't using.
+
+## Folder structure (React)
+
+Flat, not nested. Folders shouldn't copy the component tree:
+```
+src/
+  App.tsx
+  components/
+    SummaryItem/  SummaryItem.tsx  SummaryItem.css  SummaryItem.test.tsx
+  utils/          getAverage.ts    getAverage.test.ts
+  types.ts
+```
+
+---
+
+## Frontend vs backend
+
+- Frontend: **easy to start and get feedback on** (you see it instantly).
+- Backend: **failures are hard to see and cost more** (data, security, load).
+- Both get hard at the top end. Core backend skill: **make the invisible visible** (tests, logs, clear data contracts).
+- Steps 1–7 above are identical for both. Only what goes in each step changes.
+
+---
+
+## Working with AI
+
+- Ask for **hints and reviews**, not full solutions. The practice has to be yours.
+- Put a `CLAUDE.md` in each project root so Claude Code knows how to help, e.g.:
+  "I'm learning. Give hints and code reviews, not full solutions. Follow DEV-PLAYBOOK.md."
+- Claude Code and the Claude chat app don't share conversation history. Shared context lives in **files** (this playbook, CLAUDE.md, your code).
+- Review every line AI suggests before you keep it. You must be able to explain it in an interview.
+
+---
+
+## How to actually learn this
+
+You don't memorize this, you **use** it. Each project:
+1. Before starting, skim this page (2 min) and answer steps 1–4.
+2. Use the loop on the project.
+3. In step 7, add one line below about what you learned.
+
+### Lessons log
+- *(results-summary)*: JSON is a data format, not "backend." Check where data lives (import vs. network).

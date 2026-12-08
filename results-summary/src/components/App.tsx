@@ -5,13 +5,16 @@ import "./App.css";
 function App() {
   return (
     <main>
-      <ResultCard>
-        <Result />
+      <h1> Project build </h1>
+      {/*
+        <ResultCard>
+          <Result />
 
-        <Summary>
-          <SummaryItem />
-        </Summary>
-      </ResultCard>
+          <Summary>
+            <SummaryItem />
+          </Summary>
+        </ResultCard>
+      */}
     </main>
   );
 }

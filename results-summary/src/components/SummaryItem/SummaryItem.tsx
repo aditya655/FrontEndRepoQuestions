@@ -1,4 +1,4 @@
-import type {ScoreItem} from "../../types";
+import type {ScoreItem} from "../../scoreTypes";
 
 type SummaryItemProps = ScoreItem;
 

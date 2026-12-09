@@ -1,5 +1,5 @@
 import {SummaryItem} from "../SummaryItem/SummaryItem";
-import type {ScoreItem} from "../../types";
+import type {ScoreItem} from "../../scoreTypes";
 
 type SummaryProps = {
   items: ScoreItem[];

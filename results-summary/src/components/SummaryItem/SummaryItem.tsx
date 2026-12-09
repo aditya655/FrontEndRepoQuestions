@@ -1,8 +1,6 @@
-type SummaryItemProps = {
-  category:string;
-  score: number;
-  icon: string;
-}
+import type {ScoreItem} from "../../types";
+
+type SummaryItemProps = ScoreItem;
 
 export function SummaryItem({category,score,icon}:SummaryItemProps){
   return (
@@ -14,7 +12,6 @@ export function SummaryItem({category,score,icon}:SummaryItemProps){
       <span className="summary-item-score">
         <span className="summary-item-value">{score}</span> / 100
       </span>
-      
     </li>
   );
 }

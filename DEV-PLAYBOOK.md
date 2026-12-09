@@ -64,9 +64,20 @@ App → ResultCard → Result
 - Define the data shape as a **type** first. That's your data contract.
   Example: `type SummaryItem = { category: string; score: number; icon: string }`
 
+**Logic placement: where does a calculation go?**
+Two separate questions: *where it lives* (file) and *where it runs* (which component calls it).
+- **Lives:** calculations (data in → value out, no JSX) → `utils/` as a pure function, with tests. Display-only formatting (e.g. adding "/ 100") can stay in the component.
+- **Runs:** call it in the **lowest component that's above everything needing the result** and can see all the inputs. Pass the result down as props. Children just display.
+  1. Who needs the result?
+  2. Who has all the inputs?
+  3. Lowest component that covers both → it calls the function.
+- Example: `Result` needs the average, which needs all 4 scores → `App` imports data, calls `getAverage`, passes the number to `Result`.
+- Backend equivalent: logic in a service/util function, the route handler calls it, the response just returns the result.
+
 **State: what changes while the page is open?**
 - Nothing changes → no `useState` (fully static page).
 - Something changes (clicks, typing, toggles) → `useState` for that piece only.
+- Put the state in the **lowest shared parent** of every component that reads or changes it ("lifting state up"), the same rule as logic placement.
 
 ## Step 4: Order
 
@@ -187,3 +198,4 @@ You don't memorize this, you **use** it. Each project:
 
 ### Lessons log
 - *(results-summary)*: JSON is a data format, not "backend." Check where data lives (import vs. network).
+- *(results-summary)*: Check the arithmetic in a design: Visual 73 and an average of 76 can't both be right with normal rounding. Choose on purpose and write down why. TDD (red → green → refactor) caught a typo in my test and the missing rounding.

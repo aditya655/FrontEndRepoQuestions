@@ -1,12 +1,12 @@
 type ResultProps = {
-  score:number;
+  score: number;
 };
 
 export function Result({ score }: ResultProps) {
   return (
     <section className="result">
       <h2 className="result-title">Your Result</h2>
-      
+
       <div className="result-circle">
         <span className="result-score">{score}</span>
         <span className="result-max">of 100</span>
@@ -19,4 +19,3 @@ export function Result({ score }: ResultProps) {
     </section>
   );
 }
-        

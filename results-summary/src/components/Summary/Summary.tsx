@@ -1,11 +1,11 @@
-import {SummaryItem} from "../SummaryItem/SummaryItem";
-import type {ScoreItem} from "../../scoreTypes";
+import { SummaryItem } from "../SummaryItem/SummaryItem";
+import type { ScoreItem } from "../../scoreTypes";
 
 type SummaryProps = {
   items: ScoreItem[];
 };
 
-export function Summary({items}:SummaryProps){
+export function Summary({ items }: SummaryProps) {
   return (
     <section className="summary">
       <h2 className="summary-title">Summary</h2>
@@ -14,6 +14,7 @@ export function Summary({items}:SummaryProps){
           <SummaryItem key={item.category} {...item} />
         ))}
       </ul>
-      <button  className="summary-continue-btn">Continue</button>
+      <button className="summary-continue-btn">Continue</button>
     </section>
-  )};
+  );
+}

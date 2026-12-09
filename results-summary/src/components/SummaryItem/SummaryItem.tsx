@@ -1,8 +1,8 @@
-import type {ScoreItem} from "../../scoreTypes";
+import type { ScoreItem } from "../../scoreTypes";
 
 type SummaryItemProps = ScoreItem;
 
-export function SummaryItem({category,score,icon}:SummaryItemProps){
+export function SummaryItem({ category, score, icon }: SummaryItemProps) {
   return (
     <li className={`summary-item summary-item--${category.toLowerCase()}`}>
       <span className="summary-item-label">

@@ -1,5 +1,5 @@
-// import data from "../data.json";
-import {SummaryItem} from "./SummaryItem/SummaryItem";
+import data from "../data.json";
+import {Summary} from "./Summary/Summary";
 import "./App.css";
 
 function App() {
@@ -15,12 +15,7 @@ function App() {
           </Summary>
         </ResultCard>
       */}
-      <ul>
-        <SummaryItem category="Reaction" score={80} icon="./assets/images/icon-reaction.svg" />
-        <SummaryItem category="Memory" score={92} icon="./assets/images/icon-memory.svg" />
-        <SummaryItem category="Verbal" score={61} icon="./assets/images/icon-verbal.svg" />
-        <SummaryItem category="Visual" score={73} icon="./assets/images/icon-visual.svg" />
-      </ul>
+      <Summary items={data} />
     </main>
   );
 }

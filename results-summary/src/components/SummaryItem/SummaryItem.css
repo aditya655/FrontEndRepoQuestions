@@ -41,3 +41,9 @@
   color: var(--cobalt-blue);
   background-color: hsla(234, 85%, 45%, 0.05);
 }
+
+@media (max-width: 768px) {
+  .summary-item {
+    font-size: 16px;
+  }
+}

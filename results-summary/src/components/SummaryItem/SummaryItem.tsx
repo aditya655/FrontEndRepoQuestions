@@ -1,4 +1,5 @@
 import type { ScoreItem } from "../../scoreTypes";
+import "./SummaryItem.css";
 
 type SummaryItemProps = ScoreItem;
 

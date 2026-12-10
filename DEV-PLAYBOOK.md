@@ -199,3 +199,4 @@ You don't memorize this, you **use** it. Each project:
 ### Lessons log
 - *(results-summary)*: JSON is a data format, not "backend." Check where data lives (import vs. network).
 - *(results-summary)*: Check the arithmetic in a design: Visual 73 and an average of 76 can't both be right with normal rounding. Choose on purpose and write down why. TDD (red → green → refactor) caught a typo in my test and the missing rounding.
+- *(results-summary)*: `children` is for frame components (ResultCard); data components get props (Summary gets `items`). App owns the data and the logic, and children just display.

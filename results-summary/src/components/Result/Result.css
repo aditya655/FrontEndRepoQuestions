@@ -1,0 +1,73 @@
+.result {
+  padding: 2.5rem;
+  background: linear-gradient(to bottom, var(--light-slate-blue), var(--light-royal-blue)); /* was persian-blue */
+  border-radius: 32px;           /* new: rounded on all sides */
+  text-align: center;            /* new: center all text */
+  color: var(--light-lavender);  /* new: faded purple text */
+}
+
+.result-title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.result-circle {
+  width: 200px;                  /* new: give it a size */
+  height: 200px;
+  border-radius: 50%;            /* was 50px: 50% = perfect circle */
+  background: linear-gradient(to bottom, var(--violet-blue), var(--persian-blue)); /* circle colors */
+  margin: 1.5rem auto;           /* was margin-align: auto left/right centers it */
+  display: flex;                 /* new: stack + center the number and "of 100" */
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.result-score {
+  font-size: 72px;
+  font-weight: 800;
+  color: var(--white);           /* was white */
+}
+
+.result-max {
+  font-weight: 700;
+  color: hsla(241, 100%, 89%, 0.5);
+}
+
+.result-rating {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--white);           /* was white */
+}
+
+.result-description {
+  margin-top: 0.5rem;            /* new: space under "Great" */
+}
+
+@media (max-width: 768px) {
+  .result {
+    padding: 1.5rem 2rem 2.5rem;
+    border-radius: 0 0 32px 32px;
+  }
+
+  .result-title {
+    font-size: 18px;
+  }
+
+  .result-circle {
+    width: 140px;
+    height: 140px;
+  }
+
+  .result-score {
+    font-size: 56px;
+  }
+
+  .result-rating {
+    font-size: 24px;
+  }
+
+  .result-description {
+    font-size: 16px;
+  }
+}

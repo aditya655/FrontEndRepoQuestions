@@ -1,0 +1,49 @@
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 12px;
+}
+
+.summary-item-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.summary-item-score {
+  font-weight: 700;
+  color: hsla(224, 30%, 27%, 0.5);
+}
+
+.summary-item-value {
+  color: var(--dark-gray-blue);
+}
+
+/* One modifier per category: text color + same color at 5% for the background */
+.summary-item--reaction {
+  color: var(--light-red);
+  background-color: hsla(0, 100%, 67%, 0.05);
+}
+
+.summary-item--memory {
+  color: var(--orangey-yellow);
+  background-color: hsla(39, 100%, 56%, 0.05);
+}
+
+.summary-item--verbal {
+  color: var(--green-teal);
+  background-color: hsla(166, 100%, 37%, 0.05);
+}
+
+.summary-item--visual {
+  color: var(--cobalt-blue);
+  background-color: hsla(234, 85%, 45%, 0.05);
+}
+
+@media (max-width: 768px) {
+  .summary-item {
+    font-size: 16px;
+  }
+}

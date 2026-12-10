@@ -9,8 +9,8 @@ function App() {
   const scores = data.map((item) => item.score);
   const averageScore = getAverage(scores);
   return (
-    <main>
-      <h1> Project build </h1>
+    <main className="app">
+      <h1 className="visually-hidden"> Results summary </h1>
       <ResultCard>
         <Result score={averageScore} />
         <Summary items={data} />

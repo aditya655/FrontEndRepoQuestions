@@ -1,0 +1,19 @@
+.result-card{
+  background-color: var(--white);
+  border-radius: 32px;
+  box-shadow: 0 30px 60px hsla(224, 30%, 27%, 0.1);
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 736px;
+  width:100%;
+}
+
+
+@media (max-width: 768px) {
+  .result-card {
+    grid-template-columns: 1fr;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

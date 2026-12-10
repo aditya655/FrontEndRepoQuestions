@@ -1,6 +1,12 @@
-@font-face {
-  font-family: 'Hanken Grotesk';
-  src: url('./assets/fonts/HankenGrotesk-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
+.app {
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 768px) {
+  .app {
+    place-items: start center;
+  }
 }

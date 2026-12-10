@@ -1,3 +1,4 @@
+import "./ResultCard.css";
 type ResultCardProps = {
   children: React.ReactNode;
 };

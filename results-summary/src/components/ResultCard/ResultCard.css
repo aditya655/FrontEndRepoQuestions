@@ -7,3 +7,13 @@
   max-width: 736px;
   width:100%;
 }
+
+
+@media (max-width: 768px) {
+  .result-card {
+    grid-template-columns: 1fr;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

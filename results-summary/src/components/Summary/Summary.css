@@ -31,3 +31,14 @@
 .summary-continue-btn:focus-visible {
   background: linear-gradient(to bottom, var(--light-slate-blue), var(--light-royal-blue));
 }
+
+@media (max-width: 768px) {
+  .summary {
+    padding: 1.5rem 2rem 2rem;
+    gap: 1.5rem;
+  }
+
+  .summary-title {
+    font-size: 18px;
+  }
+}

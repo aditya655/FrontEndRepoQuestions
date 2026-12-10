@@ -1,3 +1,5 @@
+import "./Result.css";
+
 type ResultProps = {
   score: number;
 };

@@ -1,110 +1,136 @@
-# Frontend Mentor - Results summary component
+# Frontend Mentor - Results summary component solution
 
-![Design preview for the Results summary component coding challenge](./src/design/desktop-design.jpg)
+This is a solution to the [Results summary component challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/results-summary-component-CE_K6s0maV). Frontend Mentor challenges help you improve your coding skills by building realistic projects.
 
-## Welcome! 👋
+## Table of contents
 
-Thanks for checking out this front-end coding challenge.
+- [Overview](#overview)
+  - [The challenge](#the-challenge)
+  - [Screenshot](#screenshot)
+  - [Links](#links)
+- [My process](#my-process)
+  - [Built with](#built-with)
+  - [What I learned](#what-i-learned)
+  - [Design vs. data](#design-vs-data)
+  - [Continued development](#continued-development)
+  - [Useful resources](#useful-resources)
+  - [AI Collaboration](#ai-collaboration)
+- [Running locally](#running-locally)
+- [Author](#author)
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects.
+## Overview
 
-**To do this challenge, you need a basic understanding of HTML and CSS.**
+### The challenge
 
-## The challenge
-
-Your challenge is to build out this results summary component and get it looking as close to the design as possible.
-
-You can use any tools you like to help you complete the challenge. So if you've got something you'd like to practice, feel free to give it a go.
-
-We provide the data for the results in a local `data.json` file. So you can use that to add the results and total score dynamically if you choose.
-
-Your users should be able to:
+Users should be able to:
 
 - View the optimal layout for the interface depending on their device's screen size
 - See hover and focus states for all interactive elements on the page
 - **Bonus**: Use the local JSON data to dynamically populate the content
 
-### Want some support on the challenge? 
+All three are done. The four summary rows and the average score are generated from `data.json`.
 
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+### Screenshot
 
-## Where to find everything
+![Desktop view of the results summary component](./screenshot.png)
 
-Your task is to build out the project to the designs inside the `/design` folder. You will find both a mobile and a desktop version of the design. 
+### Links
 
-The designs are in JPG static format. Using JPGs will mean that you'll need to use your best judgment for styles such as `font-size`, `padding` and `margin`. 
+- Solution URL: [TODO: add Frontend Mentor solution URL](https://your-solution-url.com)
+- Live Site URL: [TODO: add live site URL](https://your-live-site-url.com)
 
-If you would like the Figma design file to gain experience using professional tools and build more accurate projects faster, you can [subscribe as a PRO member](https://www.frontendmentor.io/pro).
+## My process
 
-All the required assets for this project are in the `/assets` folder. The images are already exported for the correct screen size and optimized.
+I planned before coding: what "done" means, the component tree, where the data lives, and which piece is riskiest. Then I built in small slices, one branch and pull request per feature, with `main` protected so every change goes through a PR.
 
-We also include variable and static font files for the required fonts for this project. You can choose to either link to Google Fonts or use the local font files to host the fonts yourself. Note that we've removed the static font files for the font weights that aren't needed for this project.
+```
+App → ResultCard → Result
+                 → Summary → SummaryItem (×4)
+```
 
-There is also a `style-guide.md` file containing the information you'll need, such as color palette and fonts.
+### Built with
 
-## Using AI coding assistants
+- [React](https://react.dev/) + TypeScript
+- [Vite](https://vite.dev/) for the dev server and build
+- [Vitest](https://vitest.dev/) for unit tests (test-driven development for the average calculation)
+- Semantic HTML5 markup (`section`, `ul`/`li`, a visually hidden `h1`)
+- CSS custom properties for the color palette
+- Flexbox and CSS Grid
+- Desktop-first workflow, with one `max-width` media query per component
+- Plain CSS, one file per component (BEM-style class names)
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+### What I learned
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+**Test first for logic.** I wrote the tests for `getAverage` before the function. The failing test caught a typo in my own test data and the missing rounding before any UI existed.
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
+```ts
+export function getAverage(numbers: number[]): number {
+  const sum = numbers.reduce((acc, curr) => acc + curr, 0);
+  return Math.round(sum / numbers.length);
+}
+```
 
-**Note:** These files are designed to help you *learn*, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+**Where logic lives vs. where it runs.** The calculation is a pure function in `utils/`. It's called in the lowest component that both has all the data and sits above everything that needs the result. Here that's `App`, which passes the number down to `Result`. Children only display.
 
-## Building your project
+```tsx
+const scores = data.map((item) => item.score);
+const averageScore = getAverage(scores);
+```
 
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
+**`children` vs. props.** `ResultCard` is a frame, so it takes `children` and doesn't know what's inside it. `Summary` owns its list, so it takes the data (`items`) and builds the rows itself with `.map()`.
 
-1. Initialize your project as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/).
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
+**Data-driven class names.** Each row gets a modifier class built from its category, so the colors come from CSS instead of from the component:
 
-## Deploying your project
+```tsx
+<li className={`summary-item summary-item--${category.toLowerCase()}`}>
+```
 
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
+```css
+.summary-item--reaction {
+  color: var(--light-red);
+  background-color: hsla(0, 100%, 67%, 0.05);
+}
+```
 
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
+**Smaller things:** buttons don't inherit the page font unless you set `font: inherit`; files in Vite's `public/` folder are served from the site root; and a visually hidden `h1` keeps a page heading for screen readers without showing it.
 
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
+### Design vs. data
 
-## Create a custom `README.md`
+The design shows Visual = **73**, but the provided `data.json` has **72**. With 73 the average would be 76.5, which rounds to 77, so it wouldn't match the design's 76. I kept `data.json` as the source of truth. The result shows **76** with standard rounding, and the Visual row shows 72.
 
-We strongly recommend overwriting this `README.md` with a custom one. We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code.
+### Continued development
 
-The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings. Please feel free to edit our template as much as you like.
+- Component tests with React Testing Library (e.g. "Summary renders one row per item")
+- A GitHub Actions workflow that runs tests and the build on every pull request
+- Trying a mobile-first workflow (`min-width` media queries) on the next project
+- Prettier with format-on-save, so formatting never needs its own commit
 
-Once you've added your information to the template, delete this file and rename the `README-template.md` file to `README.md`. That will make it show up as your repository's README file.
+### Useful resources
 
-## Submitting your solution
+- [MDN: Array.prototype.reduce()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) - for summing the scores
+- [React: Passing props to a component](https://react.dev/learn/passing-props-to-a-component) - props and `children`
+- [React: Rendering lists](https://react.dev/learn/rendering-lists) - `.map()` and why keys should be stable
+- [Vite: The public directory](https://vite.dev/guide/assets#the-public-directory) - why the icon paths in `data.json` work from `public/assets`
+- [Vitest: Getting started](https://vitest.dev/guide/)
 
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
+### AI Collaboration
 
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
+I used Claude Code in VS Code as a mentor, not as a code generator by default.
 
-## Sharing your solution
+- **How:** I wrote the plan, the components and the CSS myself, and asked for hints and reviews. When I was stuck, I asked for a corrected version and typed it in myself so I'd remember it. I also used it to explain git and GitHub commands step by step, and sometimes to run commits and pull requests.
+- **What worked well:** reviews caught real bugs early (wrong import paths, a test that contradicted my rounding rule, missing semicolons that silently broke all my CSS variables), and the explanations of *why* stuck better than the fixes themselves.
+- **What didn't:** while checking the mobile layout, its headless-browser screenshots were wrong at first (Chrome on Windows won't make a window narrower than about 500px), which led to a misleading diagnosis. The lesson: verify a layout problem a second way before changing the CSS.
 
-There are multiple places you can share your solution:
+## Running locally
 
-1. Share your solution page in the **#finished-projects** channel of the [community](https://www.frontendmentor.io/community). 
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
+```bash
+npm install
+npm run dev     # start the dev server
+npm test        # run the unit tests
+npm run build   # type-check and build for production
+```
 
-We provide templates to help you share your solution once you've submitted it on the platform. Please do edit them and include specific questions when you're looking for feedback. 
+## Author
 
-The more specific you are with your questions the more likely it is that another member of the community will give you feedback.
-
-## Got feedback for us?
-
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
-
-This challenge is completely free. Please share it with anyone who will find it useful for practice.
-
-**Have fun building!** 🚀
+- GitHub - [@aditya655](https://github.com/aditya655)
+- Frontend Mentor - [TODO: @yourusername](https://www.frontendmentor.io/profile/yourusername)

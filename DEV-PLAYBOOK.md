@@ -191,6 +191,33 @@ Rule: **split when things change for different reasons, not when one thing conta
 
 ---
 
+## Git: staging, renames, pushing
+
+**Git tracks two things: your files on disk, and what it has recorded.** It doesn't watch your editor. A commit only includes what's **staged** (`git add`).
+
+**Renaming or deleting in the editor = two changes to Git:**
+- Rename `old.ts` → `new.ts` in VS Code: Git sees "`old.ts` deleted" + "`new.ts` added".
+- Stage **both**: `git add new.ts` **and** `git add old.ts`. `git add` on a missing file stages its **deletion**; it doesn't bring it back.
+- Miss the old one and the commit keeps `old.ts` in the repo even though it's gone from your disk.
+- Shortcut: `git mv old.ts new.ts` renames and stages both in one step. (Or `git add .` in the folder, after checking `git status`.)
+
+**Read `git status --short` before every commit:**
+```
+D  src/old.ts    ← letter on the LEFT  = staged (goes in the commit)
+ D src/old.ts    ← letter on the RIGHT = changed, NOT staged
+A  src/new.ts    ← added and staged
+R  old → new     ← Git spotted a rename (only if the contents are similar)
+```
+
+**Commit messages:** `type: description` in the imperative (`feat: add User type`, not "Added..."). Test: "If applied, this commit will ___". With squash-merge, the **PR title** is what ends up on `main`.
+
+**Pushing (team habits):**
+- First push of a branch: `git push -u origin branch-name` (links it to GitHub); after that just `git push`.
+- Commit small, push often (backup + teammates can see progress). Pushing ≠ opening a PR: open the PR when the branch is finished (or a **draft PR** to show work in progress).
+- Don't rewrite commits you've already pushed. If you really must: `git push --force-with-lease`, never plain `--force`.
+
+---
+
 ## Frontend vs backend
 
 - Frontend: **easy to start and get feedback on** (you see it instantly).
@@ -224,3 +251,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: Sorting when rendering isn't about storage or speed (it's the same data, and slightly more work). It wins because you can't forget to re-sort and the order can't go stale. Check real costs before making performance claims.
 - *(interactive-comments)*: A type inside a type (`Comment` has a `user: User`) isn't a reason for separate files. Split by reason to change, not by nesting. One small types file is normal.
 - *(interactive-comments)*: Types are singular, fields are plural (`replies: Reply[]`). A type that isn't exported can't be used anywhere else, so "declared but never used" can mean "forgot `export`". `Comment` clashes with the browser's built-in type.
+- *(interactive-comments)*: Renaming a file in the editor ≠ renaming it in Git. I staged the new `types.ts` but not the deletion of `commentTypes.ts`; `git add` on the old name stages the delete. Check the left column of `git status` before committing.

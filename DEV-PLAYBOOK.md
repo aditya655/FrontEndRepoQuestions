@@ -189,6 +189,14 @@ Rule: **split when things change for different reasons, not when one thing conta
 - **Avoid `IComment` / `TComment` prefixes.** They're older C#/Java habits; the TS community discourages them because they describe the *kind* of type, not what it represents.
 - Rename early: renaming before anything imports it costs nothing; later it means touching every import.
 
+**Imports: what and from where**
+`import type { Comment } from "../types";`
+- **Braces = which names** you want. Import only what you use (`noUnusedLocals` / ESLint flag the rest).
+- **Path = where it lives.** Always needed; relative to the *current* file: `./` same folder, `../` one folder up. From `utils/sortComments.test.ts`, `types.ts` in `src/` is `../types`.
+- **Leave off `.ts`** (most common style); packages use their name, no path: `from "vitest"`.
+- **`import type`** for things that are only types. Required when tsconfig has `verbatimModuleSyntax`; types don't exist at runtime, so the import is removed from the built JS.
+- Tip: write the `from "..."` part first, then the editor can autocomplete the names in the braces.
+
 ---
 
 ## Git: staging, renames, pushing
@@ -252,3 +260,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: A type inside a type (`Comment` has a `user: User`) isn't a reason for separate files. Split by reason to change, not by nesting. One small types file is normal.
 - *(interactive-comments)*: Types are singular, fields are plural (`replies: Reply[]`). A type that isn't exported can't be used anywhere else, so "declared but never used" can mean "forgot `export`". `Comment` clashes with the browser's built-in type.
 - *(interactive-comments)*: Renaming a file in the editor ≠ renaming it in Git. I staged the new `types.ts` but not the deletion of `commentTypes.ts`; `git add` on the old name stages the delete. Check the left column of `git status` before committing.
+- *(interactive-comments)*: An import is "which names" (braces) + "from where" (path relative to this file). Import only what you use; types need `import type` with `verbatimModuleSyntax`.

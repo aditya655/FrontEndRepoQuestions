@@ -171,6 +171,15 @@ src/
   types.ts
 ```
 
+**When to split a file (or make a folder)?**
+Rule: **split when things change for different reasons, not when one thing contains another.**
+1. **Used separately?** Different parts of the app use them on their own → split. Always used together → keep together.
+2. **Change for different reasons?** E.g. `User` gains login/profile fields that have nothing to do with comments → move it out then, not before.
+3. **Hard to read?** A file with a few small types is fine. Split when it's clearly hard to scan (roughly a couple hundred lines).
+- "Smallest thing first" is about the **order you write** things, not how many files: write `User` at the top of the same file, then `Comment`.
+- Typical progression: small app → one `types.ts`; medium app → `types/comment.ts`, `types/user.ts`; some teams keep each type next to the code that uses it.
+- Name the file after what's actually in it (`types.ts` vs. `commentTypes.ts`), and be able to say why.
+
 ---
 
 ## Frontend vs backend
@@ -204,3 +213,4 @@ You don't memorize this, you **use** it. Each project:
 - *(results-summary)*: Check the arithmetic in a design: Visual 73 and an average of 76 can't both be right with normal rounding. Choose on purpose and write down why. TDD (red → green → refactor) caught a typo in my test and the missing rounding.
 - *(results-summary)*: `children` is for frame components (ResultCard); data components get props (Summary gets `items`). App owns the data and the logic, and children just display.
 - *(interactive-comments)*: Sorting when rendering isn't about storage or speed (it's the same data, and slightly more work). It wins because you can't forget to re-sort and the order can't go stale. Check real costs before making performance claims.
+- *(interactive-comments)*: A type inside a type (`Comment` has a `user: User`) isn't a reason for separate files. Split by reason to change, not by nesting. One small types file is normal.

@@ -78,6 +78,9 @@ Two separate questions: *where it lives* (file) and *where it runs* (which compo
 - Nothing changes → no `useState` (fully static page).
 - Something changes (clicks, typing, toggles) → `useState` for that piece only.
 - Put the state in the **lowest shared parent** of every component that reads or changes it ("lifting state up"), the same rule as logic placement.
+- **Store the minimum. Work out everything else (sorting, counts, totals) when rendering. Only cache it (`useMemo`) if it's measurably slow.**
+  Ask: "Is this stored, or worked out from something stored?" Derived values in state can go out of sync, and every update has to remember to recompute them.
+  Example: comments are stored in any order; `sortComments` runs when the list renders.
 
 ## Step 4: Order
 
@@ -200,3 +203,4 @@ You don't memorize this, you **use** it. Each project:
 - *(results-summary)*: JSON is a data format, not "backend." Check where data lives (import vs. network).
 - *(results-summary)*: Check the arithmetic in a design: Visual 73 and an average of 76 can't both be right with normal rounding. Choose on purpose and write down why. TDD (red → green → refactor) caught a typo in my test and the missing rounding.
 - *(results-summary)*: `children` is for frame components (ResultCard); data components get props (Summary gets `items`). App owns the data and the logic, and children just display.
+- *(interactive-comments)*: Sorting when rendering isn't about storage or speed (it's the same data, and slightly more work). It wins because you can't forget to re-sort and the order can't go stale. Check real costs before making performance claims.

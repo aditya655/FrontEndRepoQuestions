@@ -180,6 +180,15 @@ Rule: **split when things change for different reasons, not when one thing conta
 - Typical progression: small app → one `types.ts`; medium app → `types/comment.ts`, `types/user.ts`; some teams keep each type next to the code that uses it.
 - Name the file after what's actually in it (`types.ts` vs. `commentTypes.ts`), and be able to say why.
 
+**Naming types (TypeScript)**
+- **Type names are singular**: a type describes *one* item. The plural goes on the field or variable that holds many: `replies: Reply[]`, not `replies: Replies[]`.
+- **PascalCase** for types (`User`, `Reply`); camelCase for fields and variables (`createdAt`, `currentUser`).
+- **Watch for clashes with built-in browser types** (`Comment`, `Image`, `Event`, `Node`, `Request`, ...). Inside your file yours wins; in a file that forgets to import it, TypeScript silently uses the browser's.
+  - Most common fix: keep the plain name and rely on imports/auto-import.
+  - Or add a suffix that says what it is: `CommentData` (frontend data), `CommentItem` (item in a list), `CommentModel` (MVC/backend), `CommentDTO` (data from an API, mostly backend).
+- **Avoid `IComment` / `TComment` prefixes.** They're older C#/Java habits; the TS community discourages them because they describe the *kind* of type, not what it represents.
+- Rename early: renaming before anything imports it costs nothing; later it means touching every import.
+
 ---
 
 ## Frontend vs backend
@@ -214,3 +223,4 @@ You don't memorize this, you **use** it. Each project:
 - *(results-summary)*: `children` is for frame components (ResultCard); data components get props (Summary gets `items`). App owns the data and the logic, and children just display.
 - *(interactive-comments)*: Sorting when rendering isn't about storage or speed (it's the same data, and slightly more work). It wins because you can't forget to re-sort and the order can't go stale. Check real costs before making performance claims.
 - *(interactive-comments)*: A type inside a type (`Comment` has a `user: User`) isn't a reason for separate files. Split by reason to change, not by nesting. One small types file is normal.
+- *(interactive-comments)*: Types are singular, fields are plural (`replies: Reply[]`). A type that isn't exported can't be used anywhere else, so "declared but never used" can mean "forgot `export`". `Comment` clashes with the browser's built-in type.

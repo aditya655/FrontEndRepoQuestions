@@ -122,6 +122,13 @@ Most ✘ = do it first. Time-box it (~1 hr). If stuck, park it (a **spike**) and
 - Always: **test behavior, not implementation details** (what the user sees, not class names)
 - Don't unit-test colors/spacing. Check those by eye.
 
+**TDD order: the test calls the function *before* it exists**
+1. **Red:** write the test **with the import and the call** (`expect(sortComments(input)).toEqual(expected)`). It fails because the function doesn't exist yet. That's expected.
+2. *(Optional)* **Stub:** export a function that returns something wrong (e.g. `[]`). Now it fails on the **assertion**, which proves the test checks the right thing.
+3. **Green:** write the real logic until it passes. Then **refactor** with the test as a safety net.
+- The test is the **spec**: writing the call first makes you decide the name, the inputs and the output (new array, or change the one passed in?) before building it.
+- "Build it, then import and test it" is test-after, not TDD. A test you've never seen fail might not be testing anything.
+
 **Edge cases: ask "what if?"**
 - Empty data? (What does `getAverage([])` return?)
 - Bad or missing values?
@@ -261,3 +268,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: Types are singular, fields are plural (`replies: Reply[]`). A type that isn't exported can't be used anywhere else, so "declared but never used" can mean "forgot `export`". `Comment` clashes with the browser's built-in type.
 - *(interactive-comments)*: Renaming a file in the editor ≠ renaming it in Git. I staged the new `types.ts` but not the deletion of `commentTypes.ts`; `git add` on the old name stages the delete. Check the left column of `git status` before committing.
 - *(interactive-comments)*: An import is "which names" (braces) + "from where" (path relative to this file). Import only what you use; types need `import type` with `verbatimModuleSyntax`.
+- *(interactive-comments)*: In TDD the function is imported and called in the test from the start, even though it doesn't exist yet. The failing test is the point, not a placeholder.

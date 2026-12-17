@@ -160,6 +160,11 @@ Rules that apply everywhere:
 - **Why minimal:** you know you'll need *a* helper, not its *shape*. A shared helper designed from one use is often the wrong shape. *"Duplication is far cheaper than the wrong abstraction"* (Sandi Metz).
 - **Never import from a `.test.ts` file** into another test. It drags in that file's tests and ties them together. Shared test code gets its own non-test file.
 - Same rule beyond tests: build for what you know, not what you guess, and generalise when the second real use shows you the shape.
+- **What most mid/senior devs actually do (even when the need is known):** keep it local in this PR, extract in the next PR that needs it.
+  1. **The PR stays about one thing** (a shared test-utils file is an extra topic in `feat: add sortComments`).
+  2. **The move happens when you know the shape:** design the shared version from two real examples, not one.
+  3. **It costs almost nothing:** cut, paste, one import.
+  Sharing up front would also pass review. **Default habit: local now, extract on the second real use.** It works even when plans change.
 
 **Edge cases: ask "what if?"**
 - Empty data? (What does `getAverage([])` return?)
@@ -303,4 +308,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: In TDD the function is imported and called in the test from the start, even though it doesn't exist yet. The failing test is the point, not a placeholder.
 - *(interactive-comments)*: A test checks what the imported thing promises: set up a situation, call it once, compare to what the requirements say should happen. The test never does the work itself, and the expected answer never comes from the code's own output.
 - *(interactive-comments)*: Sample comments are **test data**, not mocks. A mock (`vi.fn()`) is a fake function that records calls. Arrange/Act/Assert is a structure, nothing to import.
-- *(interactive-comments)*: YAGNI is about guessed needs, not known ones. If the plan says 5 files need the factory, share it now, but only with what today's test needs; let later PRs grow it.
+- *(interactive-comments)*: YAGNI is about guessed needs, not known ones. If the plan says 5 files need the factory, share it now, but only with what today's test needs; let later PRs grow it. In practice most devs still keep it local and extract on the second real use (YAGNI, said "YAG-nee").

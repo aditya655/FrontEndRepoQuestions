@@ -129,14 +129,20 @@ Most ✘ = do it first. Time-box it (~1 hr). If stuck, park it (a **spike**) and
 - The test is the **spec**: writing the call first makes you decide the name, the inputs and the output (new array, or change the one passed in?) before building it.
 - "Build it, then import and test it" is test-after, not TDD. A test you've never seen fail might not be testing anything.
 
-**What a test is: Arrange → Act → Assert**
-1. **Arrange:** build small input data (e.g. comments in the *wrong* order). Make up clear values; use a factory so you only set the field that matters (`score`).
-2. **Act:** call the function **once**.
-3. **Assert:** compare the result to what it *should* be.
-- **The test doesn't do the work.** No loops or sorting in the test: that's the function's job. (`.map` in the assertion is fine, to compare just ids or scores instead of whole objects.)
-- **Test the promise, not the insides:** "comments in → highest score first out". Doesn't care if you used `.sort()`, `.toSorted()` or a loop, so you can rewrite the inside freely.
-- **Expected values come from the requirements** (README, design), **never** from running the function and copying its output. That just locks in today's bugs.
-- **One `it` = one scenario.** `describe("sortComments")` groups them; name each `it` so a failure explains itself ("sorts by score, highest first", "returns [] for no comments").
+**What a test is (any test, any language)**
+A test file checks **one thing it imports** (a function, a component, a module). For each situation, ask: *"If this does what it's supposed to do, what should the result be?"*, then check that it is.
+
+Every test has the same 3 parts: **Arrange → Act → Assert**
+1. **Arrange:** set up the input / starting situation. Small, made-up, obvious values. Only the details that matter for *this* test (a factory/helper fills in the rest).
+2. **Act:** do the one thing you're testing (call the function, click the button). **Once.**
+3. **Assert:** compare what happened to what *should* have happened.
+
+Rules that apply everywhere:
+- **The test doesn't do the work.** No re-implementing the logic inside the test (no loops/sorting/calculating the answer). The test just sets up, calls, and checks.
+- **Test the promise, not the insides.** Check *what* comes out for a given input, not *how* it's done. Then you can rewrite the inside and the test still holds.
+- **The expected result comes from the requirements** (README, design, ticket, bug report), decided by you **before** running anything. Never run the code and copy its output in as "expected": that only proves it does what it already does, bugs included.
+- **One `it` = one scenario.** `describe` groups the tests for one thing; name each `it` so a failure explains itself without reading the code.
+- Example (interactive-comments): comments in the wrong order → call `sortComments` → expect highest score first, because the README says so.
 
 **Edge cases: ask "what if?"**
 - Empty data? (What does `getAverage([])` return?)
@@ -278,4 +284,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: Renaming a file in the editor ≠ renaming it in Git. I staged the new `types.ts` but not the deletion of `commentTypes.ts`; `git add` on the old name stages the delete. Check the left column of `git status` before committing.
 - *(interactive-comments)*: An import is "which names" (braces) + "from where" (path relative to this file). Import only what you use; types need `import type` with `verbatimModuleSyntax`.
 - *(interactive-comments)*: In TDD the function is imported and called in the test from the start, even though it doesn't exist yet. The failing test is the point, not a placeholder.
-- *(interactive-comments)*: The test doesn't loop or sort, the function does. Test = Arrange (wrong-order input) → Act (call once) → Assert (order from the README). `.map` doesn't reorder anything.
+- *(interactive-comments)*: A test checks what the imported thing promises: set up a situation, call it once, compare to what the requirements say should happen. The test never does the work itself, and the expected answer never comes from the code's own output.

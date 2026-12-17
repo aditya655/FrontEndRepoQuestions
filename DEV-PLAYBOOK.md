@@ -82,6 +82,17 @@ Two separate questions: *where it lives* (file) and *where it runs* (which compo
   Ask: "Is this stored, or worked out from something stored?" Derived values in state can go out of sync, and every update has to remember to recompute them.
   Example: comments are stored in any order; `sortComments` runs when the list renders.
 
+**Never change state in place: `.sort()` vs `.toSorted()`**
+| Method | Returns | Changes the original? |
+|---|---|---|
+| `.sort()` | the **same** array, rearranged | **Yes** (mutates) |
+| `.toSorted()` (ES2023) | a **new** sorted array | No |
+| `[...arr].sort()` | a new array (copy, then sort the copy) | No (older way, works everywhere) |
+- In JS, `.sort()` does **not** return void (unlike Python's `list.sort()` → `None` or Java's `Collections.sort()` → `void`). It returns the array, but it's the same one, mutated.
+- React state must never be mutated: changing it in place can skip re-renders and causes bugs that are hard to find. Utils that take data should **return a new array/object**, so the return type is the data type (`Comment[]`), not `void`.
+- Same pairs: `.reverse()` / `.toReversed()`, `.splice()` / `.toSpliced()`. Safe already: `.map()`, `.filter()`, `.slice()`, `.concat()`, spread `[...a]` / `{...o}`.
+- Test it: after calling the function, check the **original** input is unchanged.
+
 ## Step 4: Order
 
 **Rule:** dependencies first, then **riskiest first**.
@@ -358,3 +369,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: YAGNI is about guessed needs, not known ones. If the plan says 5 files need the factory, share it now, but only with what today's test needs; let later PRs grow it. In practice most devs still keep it local and extract on the second real use (YAGNI, said "YAG-nee").
 - *(interactive-comments)*: A factory isn't an array of test data; it's a function that makes **one** item (defaults + `...overrides` last). The array is built by calling it.
 - *(interactive-comments)*: First real test file: imports → factory → `describe(name, () => {...})` → `it` with Arrange/Act/Assert inside. Run just that file with `npx vitest run <path>`; expect red first.
+- *(interactive-comments)*: JS `.sort()` returns the same array, mutated (not void like Python/Java). For state, use `.toSorted()` and return `Comment[]`. A `void` return type made `result.map` fail, and the `any` error was just a knock-on effect.

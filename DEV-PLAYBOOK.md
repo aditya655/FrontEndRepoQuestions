@@ -143,6 +143,16 @@ Rules that apply everywhere:
 - **The expected result comes from the requirements** (README, design, ticket, bug report), decided by you **before** running anything. Never run the code and copy its output in as "expected": that only proves it does what it already does, bugs included.
 - **One `it` = one scenario.** `describe` groups the tests for one thing; name each `it` so a failure explains itself without reading the code.
 - Example (interactive-comments): comments in the wrong order → call `sortComments` → expect highest score first, because the README says so.
+- **Arrange/Act/Assert are not imports.** They're just the 3 parts of the code inside an `it` (a variable, a call, an `expect`). Optional `// Arrange` `// Act` `// Assert` comments while learning.
+
+**Test data vs. mocks (different things!)**
+| Term | What it is | Example |
+|---|---|---|
+| **Test data / fixtures** | Plain sample values you pass **in** | An array of fake comments for `sortComments` |
+| **Factory** | A function that builds test data with defaults | `makeComment({ score: 5 })` |
+| **Mock** | A fake **function or module** that records how it was called (and can return what you tell it) | `const onDelete = vi.fn()` → click Delete → `expect(onDelete).toHaveBeenCalled()` |
+- Pure functions (in → out) only need **test data**. Reach for **mocks** when the thing you test *calls something else*: a prop callback, `fetch`, `localStorage`, timers.
+- Don't call sample data "mock data". In a team, "mock" means a fake function/module.
 
 **Edge cases: ask "what if?"**
 - Empty data? (What does `getAverage([])` return?)
@@ -285,3 +295,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: An import is "which names" (braces) + "from where" (path relative to this file). Import only what you use; types need `import type` with `verbatimModuleSyntax`.
 - *(interactive-comments)*: In TDD the function is imported and called in the test from the start, even though it doesn't exist yet. The failing test is the point, not a placeholder.
 - *(interactive-comments)*: A test checks what the imported thing promises: set up a situation, call it once, compare to what the requirements say should happen. The test never does the work itself, and the expected answer never comes from the code's own output.
+- *(interactive-comments)*: Sample comments are **test data**, not mocks. A mock (`vi.fn()`) is a fake function that records calls. Arrange/Act/Assert is a structure, nothing to import.

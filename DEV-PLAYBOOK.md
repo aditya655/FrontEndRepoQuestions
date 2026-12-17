@@ -145,6 +145,33 @@ Rules that apply everywhere:
 - Example (interactive-comments): comments in the wrong order → call `sortComments` → expect highest score first, because the README says so.
 - **Arrange/Act/Assert are not imports.** They're just the 3 parts of the code inside an `it` (a variable, a call, an `expect`). Optional `// Arrange` `// Act` `// Assert` comments while learning.
 
+**Anatomy of a test file (top to bottom)**
+```ts
+import type { Book } from "../types";              // 1. types (import type)
+import { describe, it, expect } from "vitest";      // 2. test tools
+import { sortBooks } from "./sortBooks";            // 3. the thing under test (braces + name)
+
+function makeBook(overrides: Partial<Book> = {}): Book {  // 4. helpers / factory
+  return { id: 1, title: "Test", pages: 100, ...overrides };
+}
+
+describe("sortBooks", () => {                        // 5. describe = group, needs a function
+  it("sorts by pages, most first", () => {           // 6. it = one scenario, named as a promise
+    // Arrange: wrong order on purpose
+    const books = [makeBook({ id: 1, pages: 50 }), makeBook({ id: 2, pages: 300 })];
+    // Act: call once
+    const result = sortBooks(books);
+    // Assert: expected value worked out from the requirement
+    expect(result.map((book) => book.id)).toEqual([2, 1]);
+  });
+});
+```
+- **Test data lives inside each `it`** (its own Arrange), so every test reads on its own.
+- **Assert on ids**, not the field you sorted by, so ties can be told apart later.
+- **Run one file:** `npx vitest run path/to/file.test.ts` (plain `npm test` also runs every other test file).
+- **First run should be red** (function missing or stubbed). That's the TDD start.
+- Mistakes I made on my first test: `import './x.ts'` (runs the file, imports **no names**); `describe("x", )` with no function (Vitest: "no tests"); `...overrides` spread twice; defaults missing fields (TS: "not assignable"); a pasted copy of the type in a comment (goes stale, use hover / F12).
+
 **Test data vs. mocks (different things!)**
 | Term | What it is | Example |
 |---|---|---|
@@ -330,3 +357,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: Sample comments are **test data**, not mocks. A mock (`vi.fn()`) is a fake function that records calls. Arrange/Act/Assert is a structure, nothing to import.
 - *(interactive-comments)*: YAGNI is about guessed needs, not known ones. If the plan says 5 files need the factory, share it now, but only with what today's test needs; let later PRs grow it. In practice most devs still keep it local and extract on the second real use (YAGNI, said "YAG-nee").
 - *(interactive-comments)*: A factory isn't an array of test data; it's a function that makes **one** item (defaults + `...overrides` last). The array is built by calling it.
+- *(interactive-comments)*: First real test file: imports → factory → `describe(name, () => {...})` → `it` with Arrange/Act/Assert inside. Run just that file with `npx vitest run <path>`; expect red first.

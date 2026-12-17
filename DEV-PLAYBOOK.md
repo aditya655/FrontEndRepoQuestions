@@ -154,6 +154,13 @@ Rules that apply everywhere:
 - Pure functions (in → out) only need **test data**. Reach for **mocks** when the thing you test *calls something else*: a prop callback, `fetch`, `localStorage`, timers.
 - Don't call sample data "mock data". In a team, "mock" means a fake function/module.
 
+**Where does shared test code (a factory) live? YAGNI: "You Aren't Gonna Need It"**
+- **Default: keep it local** (top of the test file, above `describe`) until a **second** file actually needs it, then move it to its own file (e.g. `src/test/factories.ts`). Moving it later is a 2-minute refactor.
+- **Exception: you *know* it's coming** (it's in the plan, next few PRs): YAGNI is about *guessed* needs, so sharing now is fine. **But keep it minimal**: only what this test needs. Each later PR adds what *it* needs.
+- **Why minimal:** you know you'll need *a* helper, not its *shape*. A shared helper designed from one use is often the wrong shape. *"Duplication is far cheaper than the wrong abstraction"* (Sandi Metz).
+- **Never import from a `.test.ts` file** into another test. It drags in that file's tests and ties them together. Shared test code gets its own non-test file.
+- Same rule beyond tests: build for what you know, not what you guess, and generalise when the second real use shows you the shape.
+
 **Edge cases: ask "what if?"**
 - Empty data? (What does `getAverage([])` return?)
 - Bad or missing values?
@@ -296,3 +303,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: In TDD the function is imported and called in the test from the start, even though it doesn't exist yet. The failing test is the point, not a placeholder.
 - *(interactive-comments)*: A test checks what the imported thing promises: set up a situation, call it once, compare to what the requirements say should happen. The test never does the work itself, and the expected answer never comes from the code's own output.
 - *(interactive-comments)*: Sample comments are **test data**, not mocks. A mock (`vi.fn()`) is a fake function that records calls. Arrange/Act/Assert is a structure, nothing to import.
+- *(interactive-comments)*: YAGNI is about guessed needs, not known ones. If the plan says 5 files need the factory, share it now, but only with what today's test needs; let later PRs grow it.

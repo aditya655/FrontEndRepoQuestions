@@ -154,6 +154,26 @@ Rules that apply everywhere:
 - Pure functions (in → out) only need **test data**. Reach for **mocks** when the thing you test *calls something else*: a prop callback, `fetch`, `localStorage`, timers.
 - Don't call sample data "mock data". In a team, "mock" means a fake function/module.
 
+**How to write a factory**
+Test data = the array you pass in. Factory = a **function that makes one item** with sensible defaults; you call it once per item.
+1. **Complete default object:** one full, valid item with boring placeholder values (satisfies the type).
+2. **Overrides parameter:** `overrides: Partial<Type> = {}`. `Partial` makes every field optional; `= {}` lets you call it with nothing.
+3. **Return defaults with overrides spread last:** with `...`, **later properties win**, so order matters.
+```ts
+type Book = { title: string; author: string; pages: number };
+
+function makeBook(overrides: Partial<Book> = {}): Book {
+  return { title: "Default title", author: "Default author", pages: 100, ...overrides };
+}
+
+makeBook();               // all defaults
+makeBook({ pages: 300 }); // defaults, but pages is 300
+```
+- Arrange step becomes one short line per item: `[makeBook({ pages: 50 }), makeBook({ pages: 300 })]`. Only the field that matters is visible.
+- Nested fields (e.g. `user`) need a full default too.
+- Give items **different ids** (pass them in) so assertions can tell them apart.
+- Naming: `makeX` / `createX` / `buildX`, any is fine, just be consistent.
+
 **Where does shared test code (a factory) live? YAGNI: "You Aren't Gonna Need It"**
 - **Default: keep it local** (top of the test file, above `describe`) until a **second** file actually needs it, then move it to its own file (e.g. `src/test/factories.ts`). Moving it later is a 2-minute refactor.
 - **Exception: you *know* it's coming** (it's in the plan, next few PRs): YAGNI is about *guessed* needs, so sharing now is fine. **But keep it minimal**: only what this test needs. Each later PR adds what *it* needs.
@@ -309,3 +329,4 @@ You don't memorize this, you **use** it. Each project:
 - *(interactive-comments)*: A test checks what the imported thing promises: set up a situation, call it once, compare to what the requirements say should happen. The test never does the work itself, and the expected answer never comes from the code's own output.
 - *(interactive-comments)*: Sample comments are **test data**, not mocks. A mock (`vi.fn()`) is a fake function that records calls. Arrange/Act/Assert is a structure, nothing to import.
 - *(interactive-comments)*: YAGNI is about guessed needs, not known ones. If the plan says 5 files need the factory, share it now, but only with what today's test needs; let later PRs grow it. In practice most devs still keep it local and extract on the second real use (YAGNI, said "YAG-nee").
+- *(interactive-comments)*: A factory isn't an array of test data; it's a function that makes **one** item (defaults + `...overrides` last). The array is built by calling it.

@@ -66,27 +66,31 @@ Then crop/optimize/edit your image however you like, add it to your project, and
 
 ### What I learned
 
-Use this section to recap over some of your major learnings while working through this project. Writing these out and providing code samples of areas you want to highlight is a great way to reinforce your own knowledge.
+> **Draft notes, collected while building.** Polish into prose (with code snippets) before submitting. Broad lessons live in `DEV-PLAYBOOK.md`; these are the project-specific ones.
 
-To see how you can add code snippets, see below:
+**Data model (`types.ts`)**
+- `data.json` has two shapes: a top-level comment (has `replies`) and a reply (has `replyingTo`). I used two types, `Comment` and `Reply`, plus a shared `User` (with an `Image`) that both use and `currentUser` reuses.
+- One `types.ts` for everything: `User` only exists as part of comments, so it doesn't need its own file.
+- Kept the name `Comment` even though it clashes with the browser's built-in DOM type; I rely on always importing it.
+- Renamed `commentTypes.ts` → `types.ts` once it held more than comments.
 
-```html
-<h1>Some HTML code I'm proud of</h1>
-```
-```css
-.proud-of-this-css {
-  color: papayawhip;
-}
-```
-```js
-const proudOfThisFunc = () => {
-  console.log('🎉')
-}
-```
+**Sorting**
+- README rule: top-level comments by score, replies by time added.
+- `createdAt` values like "2 weeks ago" are display text, not sortable dates. So `sortComments` sorts only the top level by score for now; replies stay in the order they were added (`addReply` appends), which is already oldest-first.
+- When I do the timestamps bonus, `createdAt` becomes a number and `sortComments` also sorts replies.
+- Sorting happens when the list renders, not in stored state, so the order can't go stale after a vote.
 
-If you want more help with writing markdown, we'd recommend checking out [The Markdown Guide](https://www.markdownguide.org/) to learn more.
+**Voting rules (my decisions)**
+- One vote per user per comment: you can undo or switch it, but not upvote or downvote twice.
+- You can't vote on your own comments.
+- Scores can go below 0.
 
-**Note: Delete this note and the content within this section and replace with your own learnings.**
+**Inline vs. modal**
+- Reply and edit happen inline in the card; only delete opens a confirmation modal.
+
+**First test (`sortComments`)**
+- `makeComment` factory with full defaults + `...overrides`, so each test only sets `id` and `score`.
+- Mistakes I hit: `void` return type (so `result.map` failed), an expected value that listed scores while the assertion mapped ids, and `import './sortComments.ts'` that imported no names.
 
 ### Continued development
 

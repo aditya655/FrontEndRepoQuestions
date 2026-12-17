@@ -27,7 +27,7 @@ Keep this open while you work. Update it after every project (step 7).
 **Start (about 3 min):** answer steps 1–4 for *this* project, in a sentence each.
 - Step 1 is about the project, not the process. Example: "Card shows all 4 items from data.json plus the average."
 
-**End (about 1 min):** write one step 7 line in the Lessons log below.
+**End (about 1 min):** step 7: broad lessons → this playbook; project-only lessons → the project README's *What I learned*.
 
 ---
 
@@ -35,6 +35,7 @@ Keep this open while you work. Update it after every project (step 7).
 
 - Write "done" as something you can check: what the user sees or what the API returns.
 - Split it into "done today" vs. "done for the whole project" (for example, content first, styling later).
+- **Check the design against the data/requirements.** If they disagree (numbers that don't add up, a value that differs), choose on purpose and write down why.
 
 ## Step 2: Decompose (UI version)
 
@@ -59,6 +60,7 @@ App → ResultCard → Result
 
 - **JSON is just a data format, not "backend."** `package.json` and `tsconfig.json` are JSON too. The *source* (import vs. network) decides if it's backend data, not the format.
 - Data flows **down** (parent → child via props). Children only display what they're given.
+- **`children` vs. props:** a *frame* component (card, layout, modal shell) takes `children` and doesn't care what's inside. A *data* component takes the data as props and renders it itself.
 - Keep **logic** (calculations, transformations) out of display components → put it in `utils/`.
   Backend equivalent: keep business logic out of route handlers.
 - Define the data shape as a **type** first. That's your data contract.
@@ -80,7 +82,8 @@ Two separate questions: *where it lives* (file) and *where it runs* (which compo
 - Put the state in the **lowest shared parent** of every component that reads or changes it ("lifting state up"), the same rule as logic placement.
 - **Store the minimum. Work out everything else (sorting, counts, totals) when rendering. Only cache it (`useMemo`) if it's measurably slow.**
   Ask: "Is this stored, or worked out from something stored?" Derived values in state can go out of sync, and every update has to remember to recompute them.
-  Example: comments are stored in any order; `sortComments` runs when the list renders.
+  Example: a list is stored in any order and sorted when it renders.
+- **Check real costs before making performance claims.** Re-deriving a few items on each render costs nothing; pick the option that's simpler and harder to get wrong.
 
 **Never change state in place: `.sort()` vs `.toSorted()`**
 | Method | Returns | Changes the original? |
@@ -89,7 +92,8 @@ Two separate questions: *where it lives* (file) and *where it runs* (which compo
 | `.toSorted()` (ES2023) | a **new** sorted array | No |
 | `[...arr].sort()` | a new array (copy, then sort the copy) | No (older way, works everywhere) |
 - In JS, `.sort()` does **not** return void (unlike Python's `list.sort()` → `None` or Java's `Collections.sort()` → `void`). It returns the array, but it's the same one, mutated.
-- React state must never be mutated: changing it in place can skip re-renders and causes bugs that are hard to find. Utils that take data should **return a new array/object**, so the return type is the data type (`Comment[]`), not `void`.
+- React state must never be mutated: changing it in place can skip re-renders and causes bugs that are hard to find. Utils that take data should **return a new array/object**, so the return type is the data type (e.g. `Item[]`), not `void`.
+- **Sorting numbers needs a compare function.** With none, `.sort()` / `.toSorted()` compare **as text**: `[12, 7, 2]` → `[12, 2, 7]`. The compare function gets `(a, b)` and returns **negative → `a` first, positive → `b` first, 0 → keep order**. Ascending vs. descending is just which way round you subtract. (Same idea as comparators in Java, C#, Go.)
 - Same pairs: `.reverse()` / `.toReversed()`, `.splice()` / `.toSpliced()`. Safe already: `.map()`, `.filter()`, `.slice()`, `.concat()`, spread `[...a]` / `{...o}`.
 - Test it: after calling the function, check the **original** input is unchanged.
 
@@ -117,6 +121,8 @@ Most ✘ = do it first. Time-box it (~1 hr). If stuck, park it (a **spike**) and
 - **The page must run at every step.** Never write 5 things and then run for the first time.
 - Build order ≠ run order. Runtime is always: `index.html → main.tsx → App → children`.
 - **One Git commit per working slice**, with a clear message (for example, "Add getAverage with tests"). It gives you a clean history to show interviewers.
+- **A comment that contradicts its code is worse than no comment.** When code changes, update or delete the comments around it. Don't paste copies of types or code into comments; they go stale (use hover / F12 to see the real thing).
+- **Read errors top-down and fix the first one.** Later errors are often knock-on effects: a wrong return type makes every caller show errors too (e.g. `void` → "map does not exist" → "implicitly any").
 
 ## Step 6: Verify (Testing)
 
@@ -134,7 +140,7 @@ Most ✘ = do it first. Time-box it (~1 hr). If stuck, park it (a **spike**) and
 - Don't unit-test colors/spacing. Check those by eye.
 
 **TDD order: the test calls the function *before* it exists**
-1. **Red:** write the test **with the import and the call** (`expect(sortComments(input)).toEqual(expected)`). It fails because the function doesn't exist yet. That's expected.
+1. **Red:** write the test **with the import and the call** (`expect(sortBooks(input)).toEqual(expected)`). It fails because the function doesn't exist yet. That's expected.
 2. *(Optional)* **Stub:** export a function that returns something wrong (e.g. `[]`). Now it fails on the **assertion**, which proves the test checks the right thing.
 3. **Green:** write the real logic until it passes. Then **refactor** with the test as a safety net.
 - The test is the **spec**: writing the call first makes you decide the name, the inputs and the output (new array, or change the one passed in?) before building it.
@@ -153,7 +159,7 @@ Rules that apply everywhere:
 - **Test the promise, not the insides.** Check *what* comes out for a given input, not *how* it's done. Then you can rewrite the inside and the test still holds.
 - **The expected result comes from the requirements** (README, design, ticket, bug report), decided by you **before** running anything. Never run the code and copy its output in as "expected": that only proves it does what it already does, bugs included.
 - **One `it` = one scenario.** `describe` groups the tests for one thing; name each `it` so a failure explains itself without reading the code.
-- Example (interactive-comments): comments in the wrong order → call `sortComments` → expect highest score first, because the README says so.
+- Example: items in the wrong order → call the sort function → expect the order the requirements describe.
 - **Arrange/Act/Assert are not imports.** They're just the 3 parts of the code inside an `it` (a variable, a call, an `expect`). Optional `// Arrange` `// Act` `// Assert` comments while learning.
 
 **Anatomy of a test file (top to bottom)**
@@ -181,13 +187,13 @@ describe("sortBooks", () => {                        // 5. describe = group, nee
 - **Assert on ids**, not the field you sorted by, so ties can be told apart later.
 - **Run one file:** `npx vitest run path/to/file.test.ts` (plain `npm test` also runs every other test file).
 - **First run should be red** (function missing or stubbed). That's the TDD start.
-- Mistakes I made on my first test: `import './x.ts'` (runs the file, imports **no names**); `describe("x", )` with no function (Vitest: "no tests"); `...overrides` spread twice; defaults missing fields (TS: "not assignable"); a pasted copy of the type in a comment (goes stale, use hover / F12).
+- Common first-test mistakes: `import './x.ts'` (runs the file, imports **no names**); `describe("x", )` with no function (Vitest: "no tests"); `...overrides` spread twice; defaults missing fields (TS: "not assignable"); a pasted copy of the type in a comment (goes stale, use hover / F12).
 
 **Test data vs. mocks (different things!)**
 | Term | What it is | Example |
 |---|---|---|
-| **Test data / fixtures** | Plain sample values you pass **in** | An array of fake comments for `sortComments` |
-| **Factory** | A function that builds test data with defaults | `makeComment({ score: 5 })` |
+| **Test data / fixtures** | Plain sample values you pass **in** | An array of fake books for `sortBooks` |
+| **Factory** | A function that builds test data with defaults | `makeBook({ pages: 50 })` |
 | **Mock** | A fake **function or module** that records how it was called (and can return what you tell it) | `const onDelete = vi.fn()` → click Delete → `expect(onDelete).toHaveBeenCalled()` |
 - Pure functions (in → out) only need **test data**. Reach for **mocks** when the thing you test *calls something else*: a prop callback, `fetch`, `localStorage`, timers.
 - Don't call sample data "mock data". In a team, "mock" means a fake function/module.
@@ -212,14 +218,14 @@ makeBook({ pages: 300 }); // defaults, but pages is 300
 - Give items **different ids** (pass them in) so assertions can tell them apart.
 - Naming: `makeX` / `createX` / `buildX`, any is fine, just be consistent.
 
-**Where does shared test code (a factory) live? YAGNI: "You Aren't Gonna Need It"**
+**Where does shared test code (a factory) live? YAGNI ("YAG-nee"): "You Aren't Gonna Need It"**
 - **Default: keep it local** (top of the test file, above `describe`) until a **second** file actually needs it, then move it to its own file (e.g. `src/test/factories.ts`). Moving it later is a 2-minute refactor.
 - **Exception: you *know* it's coming** (it's in the plan, next few PRs): YAGNI is about *guessed* needs, so sharing now is fine. **But keep it minimal**: only what this test needs. Each later PR adds what *it* needs.
 - **Why minimal:** you know you'll need *a* helper, not its *shape*. A shared helper designed from one use is often the wrong shape. *"Duplication is far cheaper than the wrong abstraction"* (Sandi Metz).
 - **Never import from a `.test.ts` file** into another test. It drags in that file's tests and ties them together. Shared test code gets its own non-test file.
 - Same rule beyond tests: build for what you know, not what you guess, and generalise when the second real use shows you the shape.
 - **What most mid/senior devs actually do (even when the need is known):** keep it local in this PR, extract in the next PR that needs it.
-  1. **The PR stays about one thing** (a shared test-utils file is an extra topic in `feat: add sortComments`).
+  1. **The PR stays about one thing** (a shared test-utils file is an extra topic in `feat: add sortBooks`).
   2. **The move happens when you know the shape:** design the shared version from two real examples, not one.
   3. **It costs almost nothing:** cut, paste, one import.
   Sharing up front would also pass review. **Default habit: local now, extract on the second real use.** It works even when plans change.
@@ -276,11 +282,12 @@ src/
 **When to split a file (or make a folder)?**
 Rule: **split when things change for different reasons, not when one thing contains another.**
 1. **Used separately?** Different parts of the app use them on their own → split. Always used together → keep together.
-2. **Change for different reasons?** E.g. `User` gains login/profile fields that have nothing to do with comments → move it out then, not before.
+2. **Change for different reasons?** E.g. a `User` type gains login/profile fields that have nothing to do with the feature it lives in → move it out then, not before.
 3. **Hard to read?** A file with a few small types is fine. Split when it's clearly hard to scan (roughly a couple hundred lines).
-- "Smallest thing first" is about the **order you write** things, not how many files: write `User` at the top of the same file, then `Comment`.
-- Typical progression: small app → one `types.ts`; medium app → `types/comment.ts`, `types/user.ts`; some teams keep each type next to the code that uses it.
-- Name the file after what's actually in it (`types.ts` vs. `commentTypes.ts`), and be able to say why.
+- **A type inside a type is not a reason to split.** (`Post` has a `user: User`? Same file is fine.)
+- "Smallest thing first" is about the **order you write** things, not how many files: write the inner type at the top of the same file, then the one that uses it.
+- Typical progression: small app → one `types.ts`; medium app → `types/post.ts`, `types/user.ts`; some teams keep each type next to the code that uses it.
+- Name the file after what's actually in it (`types.ts` vs. `postTypes.ts`), and be able to say why.
 
 **Naming types (TypeScript)**
 - **Type names are singular**: a type describes *one* item. The plural goes on the field or variable that holds many: `replies: Reply[]`, not `replies: Replies[]`.
@@ -289,12 +296,13 @@ Rule: **split when things change for different reasons, not when one thing conta
   - Most common fix: keep the plain name and rely on imports/auto-import.
   - Or add a suffix that says what it is: `CommentData` (frontend data), `CommentItem` (item in a list), `CommentModel` (MVC/backend), `CommentDTO` (data from an API, mostly backend).
 - **Avoid `IComment` / `TComment` prefixes.** They're older C#/Java habits; the TS community discourages them because they describe the *kind* of type, not what it represents.
+- **Export what other files need.** A type that isn't exported only exists in its own file, so "declared but never used" can mean "forgot `export`".
 - Rename early: renaming before anything imports it costs nothing; later it means touching every import.
 
 **Imports: what and from where**
-`import type { Comment } from "../types";`
+`import type { Book } from "../types";`
 - **Braces = which names** you want. Import only what you use (`noUnusedLocals` / ESLint flag the rest).
-- **Path = where it lives.** Always needed; relative to the *current* file: `./` same folder, `../` one folder up. From `utils/sortComments.test.ts`, `types.ts` in `src/` is `../types`.
+- **Path = where it lives.** Always needed; relative to the *current* file: `./` same folder, `../` one folder up. From `src/utils/x.test.ts`, `src/types.ts` is `../types`.
 - **Leave off `.ts`** (most common style); packages use their name, no path: `from "vitest"`.
 - **`import type`** for things that are only types. Required when tsconfig has `verbatimModuleSyntax`; types don't exist at runtime, so the import is removed from the built JS.
 - Tip: write the `from "..."` part first, then the editor can autocomplete the names in the braces.
@@ -352,21 +360,10 @@ R  old → new     ← Git spotted a rename (only if the contents are similar)
 You don't memorize this, you **use** it. Each project:
 1. Before starting, skim this page (2 min) and answer steps 1–4.
 2. Use the loop on the project.
-3. In step 7, add one line below about what you learned.
+3. In step 7, sort what you learned:
+   - **Would it help on a different project?** → add it to the matching section above (or one line in the Lessons log below if it fits nowhere).
+   - **Only about this project?** → the project's `README.md` → *What I learned*.
 
 ### Lessons log
-- *(results-summary)*: JSON is a data format, not "backend." Check where data lives (import vs. network).
-- *(results-summary)*: Check the arithmetic in a design: Visual 73 and an average of 76 can't both be right with normal rounding. Choose on purpose and write down why. TDD (red → green → refactor) caught a typo in my test and the missing rounding.
-- *(results-summary)*: `children` is for frame components (ResultCard); data components get props (Summary gets `items`). App owns the data and the logic, and children just display.
-- *(interactive-comments)*: Sorting when rendering isn't about storage or speed (it's the same data, and slightly more work). It wins because you can't forget to re-sort and the order can't go stale. Check real costs before making performance claims.
-- *(interactive-comments)*: A type inside a type (`Comment` has a `user: User`) isn't a reason for separate files. Split by reason to change, not by nesting. One small types file is normal.
-- *(interactive-comments)*: Types are singular, fields are plural (`replies: Reply[]`). A type that isn't exported can't be used anywhere else, so "declared but never used" can mean "forgot `export`". `Comment` clashes with the browser's built-in type.
-- *(interactive-comments)*: Renaming a file in the editor ≠ renaming it in Git. I staged the new `types.ts` but not the deletion of `commentTypes.ts`; `git add` on the old name stages the delete. Check the left column of `git status` before committing.
-- *(interactive-comments)*: An import is "which names" (braces) + "from where" (path relative to this file). Import only what you use; types need `import type` with `verbatimModuleSyntax`.
-- *(interactive-comments)*: In TDD the function is imported and called in the test from the start, even though it doesn't exist yet. The failing test is the point, not a placeholder.
-- *(interactive-comments)*: A test checks what the imported thing promises: set up a situation, call it once, compare to what the requirements say should happen. The test never does the work itself, and the expected answer never comes from the code's own output.
-- *(interactive-comments)*: Sample comments are **test data**, not mocks. A mock (`vi.fn()`) is a fake function that records calls. Arrange/Act/Assert is a structure, nothing to import.
-- *(interactive-comments)*: YAGNI is about guessed needs, not known ones. If the plan says 5 files need the factory, share it now, but only with what today's test needs; let later PRs grow it. In practice most devs still keep it local and extract on the second real use (YAGNI, said "YAG-nee").
-- *(interactive-comments)*: A factory isn't an array of test data; it's a function that makes **one** item (defaults + `...overrides` last). The array is built by calling it.
-- *(interactive-comments)*: First real test file: imports → factory → `describe(name, () => {...})` → `it` with Arrange/Act/Assert inside. Run just that file with `npx vitest run <path>`; expect red first.
-- *(interactive-comments)*: JS `.sort()` returns the same array, mutated (not void like Python/Java). For state, use `.toSorted()` and return `Comment[]`. A `void` return type made `result.map` fail, and the `any` error was just a knock-on effect.
+Broad lessons that don't fit a section above. One line each, no project names.
+- Use the playbook's test before adding anything: "Would this help me on a completely different project?"

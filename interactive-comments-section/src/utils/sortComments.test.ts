@@ -42,7 +42,7 @@ describe("sortComments", () => {
        const result = sortComments(comments);
 
       // Assert: compare ids, in the order the README requires
-      expect(result.map((comment) => comment.score)).toEqual([12,7,2]);
+      expect(result.map((c) => c.score)).toEqual([12,7,2]);
    });
 
    it("sorts comments by score, highest first. For mixed numbers", () => {

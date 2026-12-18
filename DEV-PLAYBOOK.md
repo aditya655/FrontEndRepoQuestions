@@ -93,9 +93,12 @@ Two separate questions: *where it lives* (file) and *where it runs* (which compo
 | `[...arr].sort()` | a new array (copy, then sort the copy) | No (older way, works everywhere) |
 - In JS, `.sort()` does **not** return void (unlike Python's `list.sort()` → `None` or Java's `Collections.sort()` → `void`). It returns the array, but it's the same one, mutated.
 - React state must never be mutated: changing it in place can skip re-renders and causes bugs that are hard to find. Utils that take data should **return a new array/object**, so the return type is the data type (e.g. `Item[]`), not `void`.
+  - **Why:** React decides whether to re-render by comparing old and new state **by reference** (is it the same object?), not by contents. Mutate the array and return it, and React sees the same object, decides nothing changed, and the screen never updates.
 - **Sorting numbers needs a compare function.** With none, `.sort()` / `.toSorted()` compare **as text**: `[12, 7, 2]` → `[12, 2, 7]`. The compare function gets `(a, b)` and returns **negative → `a` first, positive → `b` first, 0 → keep order**. Ascending vs. descending is just which way round you subtract. (Same idea as comparators in Java, C#, Go.)
+  - Idioms: `(a, b) => a - b` ascending, `(a, b) => b - a` descending. For objects, compare a field: `(a, b) => b.pages - a.pages`.
 - Same pairs: `.reverse()` / `.toReversed()`, `.splice()` / `.toSpliced()`. Safe already: `.map()`, `.filter()`, `.slice()`, `.concat()`, spread `[...a]` / `{...o}`.
-- Test it: after calling the function, check the **original** input is unchanged.
+- **Adding an item without mutating:** `[...arr, item]` adds to the end, `[item, ...arr]` adds to the front. `.push()` / `.unshift()` mutate the original.
+- Test it: after calling the function, check the **original** input is unchanged. A test that only checks the result's contents **can't catch mutation**: a push-then-return-the-same-array version still returns the right items. Safest check: copy the input before the call (`const before = [...input]`), then `expect(input).toEqual(before)`. A length check only works for adding/removing: an in-place `.sort()` or `.reverse()` keeps the length. Also useful: `expect(result).not.toBe(input)` (`toBe` = same object, `toEqual` = same contents).
 
 ## Step 4: Order
 
@@ -342,6 +345,14 @@ R  old → new     ← Git spotted a rename (only if the contents are similar)
 - Backend: **failures are hard to see and cost more** (data, security, load).
 - Both get hard at the top end. Core backend skill: **make the invisible visible** (tests, logs, clear data contracts).
 - Steps 1–7 above are identical for both. Only what goes in each step changes.
+
+**Java/C# habits that break in TypeScript**
+| Java / C# habit | TypeScript |
+|---|---|
+| `Item[] list = ...` (type first) | `const list: Item[] = ...` (type **after** the name) |
+| `new Item[n]` (fixed size) | `[]`: arrays grow on their own, no size up front |
+| `new Item[]`, or `new Item()` when `Item` is a `type` / `interface` | Not possible: `type` and `interface` are **erased** when the code runs, so there's nothing to construct; they only check shapes. (A `class` does exist at runtime, so `new SomeClass()` works.) |
+| `int i = 0` | `let i = 0` (one `number` type, no `int`) |
 
 ---
 

@@ -98,7 +98,7 @@ Two separate questions: *where it lives* (file) and *where it runs* (which compo
   - Idioms: `(a, b) => a - b` ascending, `(a, b) => b - a` descending. For objects, compare a field: `(a, b) => b.pages - a.pages`.
 - Same pairs: `.reverse()` / `.toReversed()`, `.splice()` / `.toSpliced()`. Safe already: `.map()`, `.filter()`, `.slice()`, `.concat()`, spread `[...a]` / `{...o}`.
 - **Adding an item without mutating:** `[...arr, item]` adds to the end, `[item, ...arr]` adds to the front. `.push()` / `.unshift()` mutate the original.
-- Test it: after calling the function, check the **original** input is unchanged. A test that only checks the result's contents **can't catch mutation**: a push-then-return-the-same-array version still returns the right items. Check the input's length, or that the result is not the same object (`expect(result).not.toBe(input)`; `toBe` = same object, `toEqual` = same contents).
+- Test it: after calling the function, check the **original** input is unchanged. A test that only checks the result's contents **can't catch mutation**: a push-then-return-the-same-array version still returns the right items. Safest check: copy the input before the call (`const before = [...input]`), then `expect(input).toEqual(before)`. A length check only works for adding/removing: an in-place `.sort()` or `.reverse()` keeps the length. Also useful: `expect(result).not.toBe(input)` (`toBe` = same object, `toEqual` = same contents).
 
 ## Step 4: Order
 
@@ -351,7 +351,7 @@ R  old → new     ← Git spotted a rename (only if the contents are similar)
 |---|---|
 | `Item[] list = ...` (type first) | `const list: Item[] = ...` (type **after** the name) |
 | `new Item[n]` (fixed size) | `[]`: arrays grow on their own, no size up front |
-| `new Item[]` / `new SomeType()` for a type | Not possible: TS types are **erased** when the code runs, so there's nothing to construct. A `type` only checks shapes. |
+| `new Item[]`, or `new Item()` when `Item` is a `type` / `interface` | Not possible: `type` and `interface` are **erased** when the code runs, so there's nothing to construct; they only check shapes. (A `class` does exist at runtime, so `new SomeClass()` works.) |
 | `int i = 0` | `let i = 0` (one `number` type, no `int`) |
 
 ---

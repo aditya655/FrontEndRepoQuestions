@@ -99,10 +99,10 @@ describe("deleteComment", () => {
     const comments:Comment[] = [];
 
     // Act
-     deleteComment(1,comments);
+     const result = deleteComment(1,comments);
 
     // Assert: compare ids, in the order the README requires
-    expect(comments).toEqual([]);
+    expect(result).toEqual([]);
   });
 
   
@@ -122,7 +122,7 @@ describe("deleteComment", () => {
   
   });
 
-   it("doesn't change length of original comments array", () => {
+   it("removes a comment's replies along with it", () => {
     // Arrange: wrong order on purpose
 
     const replies:Reply[] = [

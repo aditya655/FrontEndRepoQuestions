@@ -99,6 +99,19 @@ Two separate questions: *where it lives* (file) and *where it runs* (which compo
 - Same pairs: `.reverse()` / `.toReversed()`, `.splice()` / `.toSpliced()`. Safe already: `.map()`, `.filter()`, `.slice()`, `.concat()`, spread `[...a]` / `{...o}`.
 - **Adding an item without mutating:** `[...arr, item]` adds to the end, `[item, ...arr]` adds to the front. `.push()` / `.unshift()` mutate the original.
 - Test it: after calling the function, check the **original** input is unchanged. A test that only checks the result's contents **can't catch mutation**: a push-then-return-the-same-array version still returns the right items. Safest check: copy the input before the call (`const before = [...input]`), then `expect(input).toEqual(before)`. A length check only works for adding/removing: an in-place `.sort()` or `.reverse()` keeps the length. Also useful: `expect(result).not.toBe(input)` (`toBe` = same object, `toEqual` = same contents).
+- **Removing an item:** `.filter((x) => x.id !== id)` keeps everything except the match, in a new array. If nothing matches, you get the same items back, so "delete something that isn't there" is a harmless no-op.
+- **Missing item in a small state helper: return quietly, don't throw.** Deletes should be safe to repeat (*idempotent*: double-clicks, stale ids). A throw inside a state update breaks the render. Validate where data **enters** (forms, API responses), not in every helper. Throw when a missing item means the data is corrupt. (Backends often do return an error/404, so the client knows.)
+
+**Does this method want a value or a function?**
+- **Hover in VS Code:** if the parameter's type contains `=>`, it's a function type. `filter(predicate: (value: T, index: number, array: T[]) => unknown)` wants a function that gets each item.
+- **MDN Syntax section:** a parameter named `callbackFn`, `predicate` or `compareFn` is a function; `element`, `value`, `start` is data.
+- **Rule of thumb:** does the method need **your logic for each item**?
+
+| Your per-item logic → pass a **function** | Just data → pass **values** |
+|---|---|
+| `map`, `filter`, `find`, `some`, `every`, `sort` / `toSorted`, `forEach`, `reduce` | `push`, `includes`, `indexOf`, `slice`, `concat`, `join` |
+
+An arrow (`(c) => c.id !== id`) is just the shortest way to write that function; a named function works too. Same idea in tests: `expect(() => fn()).toThrow()` gets a **function** so Vitest can call it and catch the error.
 
 ## Step 4: Order
 
@@ -191,6 +204,12 @@ describe("sortBooks", () => {                        // 5. describe = group, nee
 - **Run one file:** `npx vitest run path/to/file.test.ts` (plain `npm test` also runs every other test file).
 - **First run should be red** (function missing or stubbed). That's the TDD start.
 - Common first-test mistakes: `import './x.ts'` (runs the file, imports **no names**); `describe("x", )` with no function (Vitest: "no tests"); `...overrides` spread twice; defaults missing fields (TS: "not assignable"); a pasted copy of the type in a comment (goes stale, use hover / F12).
+- **Tests that can't fail** (they pass even when the code is broken):
+  - `expect(x)` with **no matcher** checks nothing. `.toEqual(...)`, `.toHaveLength(...)` etc. do the checking.
+  - Calling the function **without storing the result**, then asserting on the input. E.g. `fn([])` then `expect(input).toEqual([])` passes whatever `fn` does.
+  - Check: temporarily break the function (e.g. `return []`) and make sure the tests go **red**.
+- **Forgotten import, weird type errors:** if a type name matches a browser built-in (`Comment`, `Image`, `Event`, `Request`), a missing import doesn't say "not found". TS silently uses the built-in, and you get confusing errors like "`Comment[]` is not assignable to `Comment[]`" or "Property 'id' does not exist". Check the imports first.
+- **Shared test helpers** (factories) go in a plain file like `factories.ts`, **not** `*.test.ts`. Vitest runs every `*.test.ts` and fails a file with no tests ("No test suite found").
 
 **Test data vs. mocks (different things!)**
 | Term | What it is | Example |
@@ -336,6 +355,14 @@ R  old → new     ← Git spotted a rename (only if the contents are similar)
 - First push of a branch: `git push -u origin branch-name` (links it to GitHub); after that just `git push`.
 - Commit small, push often (backup + teammates can see progress). Pushing ≠ opening a PR: open the PR when the branch is finished (or a **draft PR** to show work in progress).
 - Don't rewrite commits you've already pushed. If you really must: `git push --force-with-lease`, never plain `--force`.
+
+**Branch names:** `type/short-description-in-kebab-case`, using the commit types: `feat/delete-comment`, `test/rename-x`, `refactor/group-utils`. Lowercase, hyphens between words (no spaces allowed).
+
+**Paths in git commands are relative to your terminal's folder**, not the repo root. In `src/utils/`, it's `git add file.ts`, not `git add src/utils/file.ts`. Unsure? `git status` prints paths relative to where you are.
+
+**Clean tree before `gh pr create` / `gh pr merge`:** uncommitted changes are **not** in the PR. `gh` warns "1 uncommitted change": stop and commit. If you merged without it:
+1. `git stash` (shelve the change), `git switch main`, `git pull`
+2. `git switch -c test/follow-up`, `git stash pop` (bring it back), commit, new PR.
 
 ---
 

@@ -1,21 +1,7 @@
 import type { Comment } from "../../types.ts";
 import { describe, it, expect } from "vitest";
 import { addComment } from "./addComment.ts";
-
-function makeComment(overrides: Partial<Comment> = {}): Comment {
-  return {
-    id: 1,
-    content: "New Comment",
-    createdAt: "now",
-    score: 0,
-    user: {
-      image: { png: "test.png", webp: "test.webp" },
-      username: "testuser",
-    },
-    replies: [],
-    ...overrides,
-  };
-}
+import { makeComment } from "../../test/factories.ts";
 
 describe("addComment", () => {
   it("returns new array with new comment added", () => {

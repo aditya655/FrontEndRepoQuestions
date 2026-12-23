@@ -1,32 +1,7 @@
 import type { Comment } from "../../types.ts";
 import { describe, it, expect } from "vitest";
 import { sortComments } from "./sortComments.ts";
-
-/*
-  export type Comment = {
-    id:number;
-    content:string;
-    createdAt: string;
-    score:number;
-    user:User;
-    replies: Reply[];
-  };
-*/
-
-function makeComment(overrides: Partial<Comment> = {}): Comment {
-  return {
-    id: 1,
-    content: "Test comment",
-    createdAt: "1 day ago",
-    score: 0,
-    user: {
-      image: { png: "test.png", webp: "test.webp" },
-      username: "testuser",
-    },
-    replies: [],
-    ...overrides,
-  };
-}
+import { makeComment } from "../../test/factories.ts";
 
 describe("sortComments", () => {
   it("sorts comments by score, highest first", () => {

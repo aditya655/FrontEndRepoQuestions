@@ -1,64 +1,7 @@
 import {describe,it,expect} from "vitest";
 import type {Comment,Reply} from "../../types.ts";
 import {deleteComment} from "./deleteComment.ts";
-
-/*
-  export type Comment = {
-    id:number;
-    content:string;
-    createdAt: string;
-    score:number;
-    user:User;
-    replies: Reply[];
-  };
-
- 
-*/
-
-function makeComment(overrides: Partial<Comment> = {}): Comment {
-  return {
-    id: 1,
-    content: "Test comment",
-    createdAt: "1 day ago",
-    score: 0,
-    user: {
-      image: { png: "test.png", webp: "test.webp" },
-      username: "testuser",
-    },
-    replies: [],
-    ...overrides,
-  };
-}
- 
-/*
-  export type Reply = {
-    id:number;
-    content:string;
-    createdAt:string;
-    score:number;
-    replyingTo:string;
-    user:User;
-  }
-*/
-
-
-
-
-
-function makeReply(overrides:Partial<Reply> = {}):Reply{
-  return {
-    id: 4,
-    content: "Test reply",
-    createdAt: "1 day ago",
-    score: 0,
-    replyingTo:"testuser",
-    user:{
-      image: {png:"test.png", webp: "test.webp"},
-      username: "replyuser",
-    },
-    ...overrides,
-  };
-}
+import { makeComment, makeReply } from "../../test/factories.ts";
 
 describe("deleteComment", () => {
   it("deletes comment by finding id if it exists", () => {

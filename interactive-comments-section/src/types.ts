@@ -24,6 +24,8 @@ export type Comment = {
   createdAt: string;
   score:number;
   user:User;
+  userVote: "up" | "down" | null;
   replies: Reply[];
+  
 };
 

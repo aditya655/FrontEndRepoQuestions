@@ -11,6 +11,7 @@ export function makeComment(overrides: Partial<Comment> = {}): Comment {
       username: "testuser",
     },
     replies: [],
+    userVote:null,
     ...overrides,
   };
 }

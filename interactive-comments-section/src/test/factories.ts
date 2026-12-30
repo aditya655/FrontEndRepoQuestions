@@ -27,6 +27,7 @@ export function makeReply(overrides:Partial<Reply> = {}):Reply{
       image: {png:"test.png", webp: "test.webp"},
       username: "replyuser",
     },
+    userVote: null,
     ...overrides,
   };
 }

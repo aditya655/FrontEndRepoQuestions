@@ -16,6 +16,7 @@ export type Reply = {
   score:number;
   replyingTo:string;
   user:User;
+  userVote: "up" | "down" | null;
 };
 
 export type Comment = {

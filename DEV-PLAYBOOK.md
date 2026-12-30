@@ -65,6 +65,13 @@ App → ResultCard → Result
   Backend equivalent: keep business logic out of route handlers.
 - Define the data shape as a **type** first. That's your data contract.
   Example: `type SummaryItem = { category: string; score: number; icon: string }`
+- **The starter data's shape isn't fixed.** If a feature needs something the data doesn't have, add a field to your type. Example: undoing a vote means knowing the user's current vote, so `score` alone isn't enough → add `userVote: "up" | "down" | null`.
+  1. **Type:** add the field.
+  2. **Factory:** add a default (e.g. `null`), so existing tests keep working.
+  3. **Real data:** starter JSON won't have the field, so add it to the file or fill in the default when you load it.
+  - Only add what you **can't work out** from existing data. Totals and counts are derived, not new fields.
+  - If the data comes from an API you don't control, you can't change what it sends: add the field on your side after fetching.
+  - Backend equivalent: a migration that adds a column with a default value.
 
 **Logic placement: where does a calculation go?**
 Two separate questions: *where it lives* (file) and *where it runs* (which component calls it).
@@ -238,6 +245,7 @@ makeBook({ pages: 300 }); // defaults, but pages is 300
 - Arrange step becomes one short line per item: `[makeBook({ pages: 50 }), makeBook({ pages: 300 })]`. Only the field that matters is visible.
 - Nested fields (e.g. `user`) need a full default too.
 - Give items **different ids** (pass them in) so assertions can tell them apart.
+- When the type gains a required field, add its default **here, once**, instead of in every test file.
 - Naming: `makeX` / `createX` / `buildX`, any is fine, just be consistent.
 
 **Where does shared test code (a factory) live? YAGNI ("YAG-nee"): "You Aren't Gonna Need It"**
